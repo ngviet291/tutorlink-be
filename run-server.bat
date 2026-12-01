@@ -1,23 +1,24 @@
 @echo off
 setlocal
+title TutorLink Server
 
 cd /d "%~dp0"
 
 where docker >nul 2>&1
 if errorlevel 1 (
     echo [ERROR] Docker was not found. Install Docker Desktop and try again.
-    exit /b 1
+    goto :failed
 )
 
 docker info >nul 2>&1
 if errorlevel 1 (
     echo [ERROR] Docker is not running. Start Docker Desktop and try again.
-    exit /b 1
+    goto :failed
 )
 
 if not exist ".env" (
     echo [ERROR] .env file is missing. Create it from your deployment configuration first.
-    exit /b 1
+    goto :failed
 )
 
 set "OLLAMA_MODEL=bge-m3"
@@ -58,9 +59,19 @@ echo Server startup requested successfully.
 echo API: http://localhost:8080
 echo Health: http://localhost:8080/api/actuator/health
 echo View logs with: docker compose logs -f backend
-exit /b 0
+echo.
+echo Press any key to follow backend logs (Ctrl+C to stop viewing logs)...
+pause >nul
+docker compose logs -f backend
+goto :end
 
 :failed
 echo.
 echo [ERROR] Startup failed. Review the Docker output above.
+echo.
+pause
 exit /b 1
+
+:end
+pause
+exit /b 0
