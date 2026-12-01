@@ -31,6 +31,7 @@ import org.group3.tutorlink.features.user.mapper.UserMapper;
 import org.group3.tutorlink.features.user.repository.TutorRepository;
 import org.group3.tutorlink.features.user.repository.UserRepository;
 import org.group3.tutorlink.features.user.specification.UserSpecification;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -406,6 +407,7 @@ public class UserService {
         }
     }
 
+    @Cacheable(cacheNames = "topTutors", key = "#size")
     public CursorResponse<TutorResponse> getTopTutors(int size) {
         Pageable pageable = PageRequest.of(0, size + 1);
         List<Tutor> topTutors = tutorRepository.findTopTutorN(pageable);

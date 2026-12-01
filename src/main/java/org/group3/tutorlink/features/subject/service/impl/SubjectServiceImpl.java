@@ -13,6 +13,8 @@ import org.group3.tutorlink.features.subject.exception.SubjectNotFoundException;
 import org.group3.tutorlink.features.subject.mapper.SubjectMapper;
 import org.group3.tutorlink.features.subject.repository.SubjectRepository;
 import org.group3.tutorlink.features.subject.service.SubjectService;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -33,6 +35,10 @@ public class SubjectServiceImpl implements SubjectService {
 
     @Override
     @Transactional(readOnly = true)
+    @Cacheable(
+            cacheNames = "subjects",
+            key = "(#cursor != null ? #cursor.toString() : 'first') + ':' + #limit"
+    )
     public CursorResponse<SubjectResponse> getAllSubjects(UUID cursor, int limit) {
         int size = limit <= 0
                 ? SubjectConstraints.DEFAULT_PAGE_SIZE
@@ -65,6 +71,7 @@ public class SubjectServiceImpl implements SubjectService {
     @Override
     @Transactional
     @PreAuthorize("hasAuthority('ADMIN')")
+    @CacheEvict(cacheNames = "subjects", allEntries = true)
     public SubjectResponse createSubject(SubjectRequest request) {
         String name = normalizeName(request.getName());
         if (subjectRepository.existsByNameIgnoreCase(name)) {
@@ -80,6 +87,7 @@ public class SubjectServiceImpl implements SubjectService {
     @Override
     @Transactional
     @PreAuthorize("hasAuthority('ADMIN')")
+    @CacheEvict(cacheNames = "subjects", allEntries = true)
     public SubjectResponse updateSubject(UUID id, SubjectRequest request) {
         Subject subject = subjectRepository.findById(id)
                 .orElseThrow(SubjectNotFoundException::new);
@@ -98,6 +106,7 @@ public class SubjectServiceImpl implements SubjectService {
     @Override
     @Transactional
     @PreAuthorize("hasAuthority('ADMIN')")
+    @CacheEvict(cacheNames = "subjects", allEntries = true)
     public void deleteSubject(UUID id) {
         Subject subject = subjectRepository.findById(id)
                 .orElseThrow(SubjectNotFoundException::new);
