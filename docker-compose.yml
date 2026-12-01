@@ -1,27 +1,81 @@
 services:
   postgres:
     image: pgvector/pgvector:pg17
-    container_name: postgres
+    container_name: tutorlink-postgres
     restart: unless-stopped
     environment:
-      POSTGRES_USER: sa
-      POSTGRES_PASSWORD: sapassword
-      POSTGRES_DB: tutorlink-be
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASS}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
     ports:
       - "5432:5432"
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
   redis:
     image: redis:7-alpine
-    container_name: redis
+    container_name: tutorlink-redis
     restart: unless-stopped
-    ports:
-      - "6379:6379"
+    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD}"]
     volumes:
-      - redis_data:/data
-    command: redis-server --appendonly yes
+      - redisdata:/data
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a \"$$REDIS_PASSWORD\" ping | grep PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  ollama:
+    image: ollama/ollama:latest
+    container_name: tutorlink-ollama
+    restart: unless-stopped
+    volumes:
+      - ollama:/root/.ollama   # giữ model bge-m3 sau khi tải
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+
+  backend:
+    image: ngphthinh/tutorlink-be:${APP_VERSION:-latest}
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: tutorlink-backend
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      # Ghi đè các host để trỏ tới service trong compose
+      DB_HOST: postgres
+      DB_PORT: 5432
+      REDIS_HOST: redis
+      SPRING_AI_OLLAMA_BASE_URL: http://ollama:11434
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-dev}
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      ollama:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://localhost:8080/api/actuator/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 120s   # lần đầu app tải bge-m3 nên khởi động lâu
 
 volumes:
-  postgres_data:
-  redis_data:
+  pgdata:
+  redisdata:
+  ollama:

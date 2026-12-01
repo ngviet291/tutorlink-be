@@ -1,4 +1,6 @@
-.env
 target/
 .git/
-*.md
+.idea/
+.vscode/
+.env
+*.log

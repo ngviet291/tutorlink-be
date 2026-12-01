@@ -57,7 +57,10 @@ public class SecurityConfig {
             "/v1/addresses/**",
             "/v1/posts",
             "/v1/posts/*",
-            "/v1/users/tutors/top/*"
+            "/v1/users/tutors/top/*",
+            "/actuator/health",
+            "/actuator/health/**"
+
     };
 
     private static final String[] PUBLIC_ENDPOINTS_HANDSHAKE = {
