@@ -194,13 +194,23 @@ Tạo `.env` từ file mẫu trong repository rồi điền thông tin xác th�
 ## Cài đặt và chạy
 
 Yêu cầu: Windows với PowerShell hoặc Command Prompt, Docker Desktop đã cài và đang chạy, cùng file `.env` đã cấu hình. Tại thư mục gốc repository, tạo file `.env` bằng lệnh:
+1. Clone repository:
+```powershell
+git clone https://github.com/ngviet291/tutorlink-be.git
+```
+
+2. Di chuyển vào thư mục repository:
+```powershell
+cd tutorlink-be
+```
+3. Tạo file `.env` từ mẫu:
 
 ```powershell
 copy .env.example .env
 ```
 
 Điền các thông tin cần thiết vào `.env`, sau đó chạy backend bằng:
-
+4. Chạy server
 ```powershell
 .\run-server.bat
 ```
