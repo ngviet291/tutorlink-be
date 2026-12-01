@@ -213,18 +213,6 @@ Batch file chuyển về thư mục repository, kiểm tra Docker đã cài và 
 
 Backend container được build hai giai đoạn bằng Maven 3.9 / Temurin 21 và chạy trên Temurin 21 JRE với user không đặc quyền `appuser`. Docker build bỏ qua test. Health check backend gọi `/api/actuator/health` sau thời gian khởi động 120 giây; PostgreSQL kiểm tra `pg_isready`, Redis kiểm tra `PING` có xác thực, Ollama kiểm tra `ollama list`. `docker-compose.gpu.yml` là cấu hình Compose bổ sung tùy chọn, yêu cầu toàn bộ thiết bị NVIDIA GPU cho Ollama. Khi triển khai, đặt thông tin xác thực riêng, JWT secret mạnh, CORS origin production, URL callback thanh toán công khai và cấu hình schema phù hợp.
 
-## Kiểm thử
-
-Dự án dùng Spring Boot Starter Test và JUnit 5. Hiện có một test `@SpringBootTest` kiểm tra tải context (`TutorlinkBeApplicationTests`); chưa có cấu hình database riêng cho test hoặc báo cáo độ bao phủ được lưu trong repository. Quá trình build Docker chủ động bỏ qua test.
-
-Chạy bộ test bằng Maven Wrapper trên Windows:
-
-```powershell
-.\mvnw.cmd test
-```
-
-Test tải context sử dụng kết nối PostgreSQL/Redis của ứng dụng, vì vậy cần các service này và cấu hình môi trường bắt buộc để test chạy thành công.
-
 ## Khắc phục sự cố
 
 - **Không tìm thấy Docker hoặc Docker chưa chạy:** mở Docker Desktop rồi chạy lại `.\run-server.bat`; launcher kiểm tra cả Docker CLI và daemon.
