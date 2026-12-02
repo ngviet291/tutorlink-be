@@ -7,6 +7,13 @@ TutorLink Backend là dịch vụ REST và thời gian thực cho nền tảng g
 - **Frontend:** [tutorlink-fe](https://github.com/ngviet291/tutorlink-fe)
 - **Collection Bruno để kiểm thử API:** [document-api-tutorlink](https://github.com/ngviet291/document-api-tutorlink)
 
+
+## Tài khoản test mặc định
+| Vai trò | Email | Mật khẩu | Ghi chú |
+|---|---|---|---|
+| Học viên | match.student1@gmail.com | Student@123 | Tài khoản học viên test |
+| Gia sư | rec.tutor@gmail.com | Tutor@123 | Tài khoản gia sư test |
+| Admin  | admin@gmail.com | Admin@123 | Tài khoản admin test |
 ## Chức năng của backend
 
 - Cung cấp API HTTP phiên bản `/api/v1` cho xác thực, hồ sơ, môn học, bài đăng, đơn ứng tuyển, đánh giá, trò chuyện, thông báo, thanh toán và thống kê.
