@@ -3,6 +3,7 @@
     "description": "Dữ liệu mẫu TutorLink (sinh bằng Faker vi_VN, seed=2026). FK dạng <entity>Id. 'password' đã BCrypt.",
     "generatedForDate": "2026-11-25",
     "commissionRate": 0.2,
+    "version": "1.0.2",
     "credentials": {
       "ADMIN": "admin@gmail.com / Admin@123",
       "STUDENT": "student@gmail.com, student2..9@gmail.com / Student@123; match.student1..20@gmail.com / Student@123",

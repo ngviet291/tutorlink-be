@@ -124,6 +124,7 @@ public class InitData implements CommandLineRunner {
         new TransactionTemplate(txManager).executeWithoutResult(status -> load(root));
         applyTimestamps();
         log.info("InitData: đã nạp xong dữ liệu mẫu {}", root.get("_meta").get("counts"));
+        log.info("Version: {}", root.get("_meta").get("version").asText());
     }
 
     // ------------------------------------------------------------------ load
