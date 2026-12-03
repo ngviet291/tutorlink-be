@@ -16,6 +16,7 @@ import org.group3.tutorlink.features.post.recommendation.scoring.ScoreAccumulato
 import org.group3.tutorlink.features.post.recommendation.semantic.PostSemanticMatcher;
 import org.group3.tutorlink.features.post.repository.PostRepository;
 import org.group3.tutorlink.features.review.repository.ReviewRepository;
+import org.group3.tutorlink.features.tracking.service.StudentTrackingInterestService;
 import org.group3.tutorlink.features.user.entity.Student;
 import org.group3.tutorlink.features.user.entity.Tutor;
 import org.group3.tutorlink.features.user.entity.User;
@@ -41,6 +42,7 @@ public class StudentPostRecommender implements PostRecommender {
     private final PostCandidateFinder candidateFinder;
     private final PostRepository postRepository;
     private final ReviewRepository reviewRepository;
+    private final StudentTrackingInterestService trackingInterestService;
     private final PostSemanticMatcher semanticMatcher;
     private final StudentProfileTextBuilder profileTextBuilder;
     private final AreaMatcher areaMatcher;
@@ -63,9 +65,13 @@ public class StudentPostRecommender implements PostRecommender {
             return List.of();
         }
 
+        Set<UUID> interestSubjectIds = new java.util.HashSet<>(
+                postRepository.findSubjectIdsByAuthor(student.getId(), PostType.FIND_TUTOR));
+        interestSubjectIds.addAll(trackingInterestService.subjectIdsFor(student.getId()));
+
         StudentContext context = new StudentContext(
                 gradeResolver.resolve(student.getGrade()),
-                postRepository.findSubjectIdsByAuthor(student.getId(), PostType.FIND_TUTOR),
+                Set.copyOf(interestSubjectIds),
                 countAuthorReviews(posts),
                 semanticMatcher.score(
                         profileTextBuilder.build(student),

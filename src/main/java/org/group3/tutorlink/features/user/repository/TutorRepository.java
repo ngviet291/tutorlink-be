@@ -11,8 +11,12 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.util.List;
+import java.util.Collection;
 
 public interface TutorRepository extends JpaRepository<Tutor, UUID> {
+
+    @Query("SELECT DISTINCT s.id FROM Tutor t JOIN t.subjects s WHERE t.id IN :tutorIds")
+    List<UUID> findSubjectIdsByTutorIds(@Param("tutorIds") Collection<UUID> tutorIds);
 
     @Query("""
             SELECT t FROM Tutor t
