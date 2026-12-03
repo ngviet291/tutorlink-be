@@ -49,7 +49,7 @@ services:
       retries: 5
 
   backend:
-    image: ngphthinh/tutorlink-be:${APP_VERSION:-latest}
+    image: ngphthinh/tutorlink-be-backend:${APP_VERSION:-latest}
     build:
       context: .
       dockerfile: Dockerfile
